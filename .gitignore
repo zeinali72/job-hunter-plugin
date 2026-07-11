@@ -1,0 +1,7 @@
+# Nothing personal belongs in this repo - it ships machinery only.
+# These patterns are a safety net in case a workspace is opened here by mistake.
+profile/
+jobs/
+output/
+*.local
+*.local.json

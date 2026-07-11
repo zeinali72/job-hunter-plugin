@@ -1,0 +1,15 @@
+{
+  "name": "job-hunter-marketplace",
+  "owner": {
+    "name": "Farzan Zeinali",
+    "url": "https://github.com/zeinali72"
+  },
+  "plugins": [
+    {
+      "name": "job-hunter",
+      "source": "./",
+      "description": "A careful, honest job-application copilot: scan listings, ATS-score them, tailor your CV and cover letter, and track every application. Run /setup first.",
+      "version": "0.1.0"
+    }
+  ]
+}

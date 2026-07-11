@@ -1,0 +1,23 @@
+---
+description: Sweep job boards and public career portals for roles matching a query.
+argument-hint: <search query, e.g. "flood risk modeller Manchester">
+allowed-tools: Task, Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch
+---
+Run the scan step for the query: $ARGUMENTS
+
+Precondition: `profile/profile.yml` exists. If not, tell the user to run /setup first and stop.
+
+1. Dispatch the `job-scout` subagent with this query. It sweeps, read-only: any connected
+   job-search MCP tools (LinkedIn, Indeed, or similar - use whatever is connected; skip
+   gracefully whatever is not), plus PUBLIC career portals via web search and fetch
+   (Greenhouse, Ashby, Lever boards and the careers pages of the user's target_companies).
+2. Deduplicate results against existing folders in `jobs/` and rows in `jobs/tracker.csv`
+   (match on company + role). Drop anything already seen.
+3. For each NEW kept listing, create `jobs/<company>-<role>/job.md` (lowercase kebab-case)
+   with: title, company, location, the full JD text, source URL, and date scanned.
+4. Print a numbered summary: company, role, location, source, URL. Flag any listing at a
+   company where the user has a warm-intro contact (profile.yml `contacts`) - the intro
+   comes before a cold application. Do not score yet.
+
+Hard rules: read-only sourcing only. Never log into anything, never scrape private pages,
+never apply, message, or connect. The user submits everything themselves.
