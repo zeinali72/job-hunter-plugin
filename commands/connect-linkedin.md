@@ -33,13 +33,14 @@ Then ask them to confirm before proceeding.
 
 3. **If this is Claude Desktop Cowork**, say so honestly and don't loop retrying: the
    sandboxed VM has no display for a login window, no network route to linkedin.com, and
-   its own home folder - so the bundled connector cannot work inside Cowork. The
-   workaround: add the LinkedIn MCP server as a Claude Desktop connector instead
-   (Settings -> Connectors, command `uvx mcp-server-linkedin@latest`), after running one
-   of the step-2 commands in their own Terminal on the host machine. Desktop connectors
-   are passed through into Cowork, and this plugin's message/connect hard-block covers
-   that connector's tools too. If they'd rather skip all of this, public boards and
-   `/scan` keep working fine.
+   its own home folder - so the bundled connector cannot work inside Cowork. Walk them
+   through the "LinkedIn setup (optional)" section of this plugin's README instead: run
+   the step-2 login command in their own Terminal on their real computer, then add the
+   server to Claude Desktop via Settings -> Developer -> Edit Config
+   (`claude_desktop_config.json`, server command `uvx mcp-server-linkedin@latest`), then
+   fully restart Claude Desktop. Desktop-level MCP servers are passed through into
+   Cowork, and this plugin's message/connect hard-block covers that connector's tools
+   too. If they'd rather skip all of this, public boards and `/scan` keep working fine.
 
 4. Once connected, verify with `--status` (and `get_my_profile` if available) and report
    success with the profile name found.

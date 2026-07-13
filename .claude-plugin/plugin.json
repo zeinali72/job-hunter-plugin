@@ -1,7 +1,7 @@
 {
   "name": "job-hunter",
   "description": "A careful, honest job-application copilot for any career stage: scan listings (ghost-job and scam aware), score them the way employers actually screen, tailor your CV and cover letter, get a cold-eyes recruiter review before you send, prep for interviews, and track every application. It never invents facts about you and never submits anything on your behalf.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": {
     "name": "Farzan Zeinali",
     "url": "https://github.com/zeinali72"

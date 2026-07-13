@@ -131,11 +131,74 @@ any time, for rerunning a stage or overriding a gate by hand.
 - **Public job boards** (hiring.cafe, Greenhouse, Ashby, Lever, company career pages) - on by
   default, no setup, no account needed. hiring.cafe pulls straight from employer career pages,
   so its listings are fresh and mostly ghost-free.
-- **LinkedIn** (optional) - run `/connect-linkedin` once. It reuses your existing browser
-  login (or opens a real browser to log in) and saves the session locally. **Cowork users:**
-  the bundled connector can't run inside Cowork's sandboxed VM (no display, no network route
-  to LinkedIn) - `/connect-linkedin` explains the Desktop-connector workaround, or just skip
-  it; public boards work fine either way. This uses
+- **LinkedIn** (optional) - full setup instructions below. Skipping it costs you nothing;
+  public boards keep working either way.
+
+### LinkedIn setup (optional)
+
+Before you start, know the trade-off: this uses an unofficial, third-party tool
+(`mcp-server-linkedin`) that reads LinkedIn through your own logged-in browser session.
+It is not an official LinkedIn integration, it is against LinkedIn's Terms of Service,
+and LinkedIn can restrict accounts it detects doing this. That risk is yours to accept
+or decline. Once connected, the plugin only ever uses it read-only (job search and your
+own profile) - message-sending and connection requests are hard-blocked at the
+permission layer, whatever anyone types in the chat.
+
+**Everyone needs `uv` installed once** (the tool that runs the connector). In your
+Terminal app:
+
+- Mac: `curl -LsSf https://astral.sh/uv/install.sh | sh` (or `brew install uv`)
+- Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+**If you use Claude Code (the terminal app):** that's the only manual step. Type
+`/connect-linkedin` in the chat and it walks you through the rest.
+
+**If you use Cowork (Claude Desktop):** Cowork runs its work inside a sealed
+mini-computer that cannot reach linkedin.com or show you a login window, so the
+connector must be set up on your real computer instead. One time, about five minutes:
+
+1. **Log in to the connector.** In your own Terminal (not the Cowork chat), run:
+
+   ```
+   uvx mcp-server-linkedin@latest --import-from-browser
+   ```
+
+   This quietly copies the LinkedIn login you already have in Chrome, Brave, or Edge -
+   no password typed anywhere. If it can't find one, run
+   `uvx mcp-server-linkedin@latest --login` instead: a browser window opens, log in to
+   LinkedIn in it (solve the captcha if one appears), and wait for it to confirm.
+
+2. **Check it worked:**
+
+   ```
+   uvx mcp-server-linkedin@latest --status
+   ```
+
+   It should report a valid saved session (stored in `~/.linkedin-mcp/profile/` on your
+   computer - never in your job-hunt folder).
+
+3. **Tell Claude Desktop about it.** Open Claude Desktop -> Settings -> Developer ->
+   Edit Config. That opens a file called `claude_desktop_config.json`. Make it include:
+
+   ```json
+   {
+     "mcpServers": {
+       "linkedin": {
+         "command": "uvx",
+         "args": ["mcp-server-linkedin@latest"]
+       }
+     }
+   }
+   ```
+
+   (If the file already has an `mcpServers` section, just add the `"linkedin"` part
+   inside it.)
+
+4. **Quit Claude Desktop completely and reopen it.** In your next Cowork session,
+   `/scan` will include LinkedIn automatically.
+
+If LinkedIn results stop appearing weeks later, the saved session has expired - just
+rerun step 1. This uses
   an unofficial, third-party MCP server (`mcp-server-linkedin`), not an official LinkedIn
   integration - it automates your own logged-in session, which is against LinkedIn's Terms of
   Service, and LinkedIn can restrict or suspend accounts it detects doing this. That risk is
