@@ -12,7 +12,9 @@ For each listing:
 1. Read `jobs/<listing>/job.md` and the user's master CV in `profile/`.
 2. Machine pass: run the `ats-scanner` skill. Score the PARSED CV text - what an
    enterprise ATS parser would actually read - against the JD keywords. Output a 0-100
-   score and the missing keywords.
+   score, the missing keywords, and the skill's knockout check (work authorization,
+   location, hard certifications - the only true auto-reject). A BLOCKED knockout means
+   skip, whatever the score; say so plainly and first.
 3. Recruiter skim pass: run the ats-scanner skill's 10-second-skim step (what a human
    reviewer learns from the CV's top third after the filter): PASS / BORDERLINE / FAIL.
 4. Fit pass: grade A-F on each of: title match, domain match, seniority fit, location
@@ -28,4 +30,4 @@ For each listing:
 Honest scoring: never inflate a score to clear the threshold. Missing keywords are only
 ever surfaced in tailoring when they are genuinely true of the user.
 
-Report one summary line per listing: `<listing> | ATS xx | Skim P/B/F | Fit X | keep/skip`.
+Report one summary line per listing: `<listing> | KO clear/risk/blocked | ATS xx | Skim P/B/F | Fit X | keep/skip`.

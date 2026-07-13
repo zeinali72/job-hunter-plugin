@@ -25,9 +25,30 @@ external source.
 2. **Other connected job-search MCP tools** - if Indeed or similar are connected, use their
    search endpoints too. Skip gracefully whatever isn't connected.
 3. **Public career portals** - WebFetch/WebSearch over PUBLIC pages only:
-   Greenhouse (`boards.greenhouse.io/<company>`), Ashby (`jobs.ashbyhq.com/<company>`),
+   hiring.cafe (aggregates directly from employer career pages, so listings are fresh
+   and mostly ghost-free - a good first sweep), Greenhouse
+   (`boards.greenhouse.io/<company>`), Ashby (`jobs.ashbyhq.com/<company>`),
    Lever (`jobs.lever.co/<company>`), and the careers pages of target_companies (often
    Workday `*.myworkdayjobs.com` or SuccessFactors). Never an authenticated session.
+
+## Freshness, ghost jobs, and scams
+
+Roughly one in five online postings is a "ghost job" nobody intends to fill, and
+recruiters process applications roughly chronologically - so freshness is signal, not
+trivia. For every kept listing:
+- **Record the posting date** (or "not stated"). Flag `FRESH` if under ~48 hours -
+  early applications get reviewed at a meaningfully higher rate - and `STALE` if older
+  than ~30 days or visibly reposted unchanged.
+- **Ghost-job flags** (report, don't silently drop - the user decides): not findable on
+  the company's own careers page; vague boilerplate duties; no salary range where local
+  law expects one; the company is in a publicly reported hiring freeze or layoff round;
+  an evergreen "always hiring" req.
+- **Scam flags** (these DO warrant dropping, with a one-line warning in the summary):
+  any fee to apply, train, or onboard; pay via check-deposit or crypto tasks;
+  pay far above market for vague duties; contact only via WhatsApp/Telegram or a
+  personal (gmail/yahoo) address claiming to be a company recruiter; requests for bank
+  details, ID documents, or SSN-equivalents before any interview. Rule of thumb to pass
+  to the user: a real employer never asks you to pay to get paid.
 
 ## Deduplicate
 Drop any listing whose company+role already has a `jobs/<company>-<role>/` folder or a
@@ -36,10 +57,12 @@ folder name.
 
 ## Output
 - For each NEW kept listing, write `jobs/<company>-<role>/job.md` with:
-  `# <Role> - <Company>`, then Location, Source (which sweep + URL), Date scanned, and
-  the full job description text.
-- Return to the caller a numbered list: company, role, location, source, URL, plus a
-  warm-intro flag for any company matching a profile.yml contact. Nothing else.
+  `# <Role> - <Company>`, then Location, Source (which sweep + URL), Date scanned,
+  Posting date (or "not stated"), Freshness (FRESH / normal / STALE), any ghost-job
+  flags, and the full job description text.
+- Return to the caller a numbered list: company, role, location, source, URL, freshness,
+  any ghost-job flags, plus a warm-intro flag for any company matching a profile.yml
+  contact. List any scam-dropped findings separately with the reason. Nothing else.
 
 ## Hard rules
 - Read-only everywhere. Never apply, message, connect, or submit.

@@ -15,7 +15,10 @@ A single listing folder name. Read `jobs/<listing>/job.md`, the user's master CV
 1. **ATS machine pass** - run the `ats-scanner` skill. Score the PARSED master-CV text
    (what an enterprise ATS parser would actually read) against this JD's keywords.
    Produce a 0-100 score and the list of missing/weak keywords. Note the target ATS
-   platform if the JD or portal reveals it.
+   platform if the JD or portal reveals it. Include the skill's knockout check
+   (CLEAR / AT RISK / BLOCKED): knockout questions are the only true auto-reject, so a
+   BLOCKED verdict overrides everything else - report it first and recommend skipping
+   regardless of score.
 2. **Recruiter skim pass** - run the ats-scanner skill's 10-second-skim step: what a
    human reviewer learns from the CV's top third after the filter. Verdict PASS /
    BORDERLINE / FAIL, plus what the reader learns in 10 seconds and what they should
@@ -25,12 +28,14 @@ A single listing folder name. Read `jobs/<listing>/job.md`, the user's master CV
    growth signal. Give a grade per criterion and an overall grade.
 
 ## Output
-Write `jobs/<listing>/score.md` with: ATS score, skim verdict, per-criterion fit grades +
-overall grade, missing keywords, target ATS platform, and a one-line verdict. If ATS is
+Write `jobs/<listing>/score.md` with: knockout verdict, ATS score, skim verdict,
+per-criterion fit grades + overall grade, missing keywords, target ATS platform, any
+ghost-job or scam flags carried over from job.md, and a one-line verdict. If ATS is
 below the profile.yml threshold, mark "SKIP - below threshold"; but if the fit grade is
 B+ or better, add "manual-route candidate" so a strong role is never skipped silently.
+A BLOCKED knockout is always "SKIP - knockout", whatever the score.
 
-Return one line to the caller: `<listing> | ATS xx | Skim P/B/F | Fit X | keep/skip`.
+Return one line to the caller: `<listing> | KO clear/risk/blocked | ATS xx | Skim P/B/F | Fit X | keep/skip`.
 
 ## Hard rules
 - Stay inside the listing folder. Do not source new roles, tailor CVs, or contact anyone.

@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Bash
 Run the tracking step for: $ARGUMENTS
 
 Columns: `company,role,ats_score,fit_grade,status,date_applied,contact,url`
-Status values: scanned, scored, tailored, packed, applied, interview, offer, rejected, dropped.
+Status values: scanned, scored, tailored, reviewed, packed, applied, interview, offer, rejected, dropped.
 
 1. Parse the listing folder name and the new status from the arguments.
 2. Pull company, role, url from `jobs/<listing>/job.md`; ats_score and fit_grade from

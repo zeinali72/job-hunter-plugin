@@ -17,6 +17,20 @@ ranking logic used by **Workday** and **SAP SuccessFactors**, the two dominant A
 platforms used by large employers. Analyse a resume against a job description using the
 same criteria these systems apply, then give the candidate actionable fixes.
 
+**Be honest about what an ATS actually does.** The "75% of resumes are auto-rejected by
+ATS" claim traces to a 2012 vendor sales pitch and is false: recruiter surveys (Enhancv
+2025, n=25 across major platforms) find ~92% do NOT auto-reject on content or formatting.
+What actually decides the outcome, in order:
+1. **Knockout questions** (work authorization, location, required certifications,
+   salary bounds) - the only genuinely automatic rejection nearly all employers use.
+2. **Parse cleanliness** - a mangled parse doesn't reject you, it buries you.
+3. **A ~7-second human skim** under volume (400-600 applicants for entry-level roles,
+   2,000+ in tech) - the true filter.
+4. **Keyword relevance** - recruiters search and sort by terms; stuffing reads as slop.
+The score below is a prioritisation estimate against that reality, not a pass/fail
+oracle - say so when reporting it. Applying early matters too: recruiters process
+roughly chronologically, so listings older than ~2 weeks compete worse.
+
 ---
 
 ## Step 1 - Gather Inputs
@@ -42,6 +56,25 @@ Simulate how Workday/SuccessFactors would parse the resume before a human sees i
 | Dates in non-standard format | Low |
 
 Report every issue found. If none, say so explicitly.
+
+---
+
+## Step 2b - Knockout Check (the only real auto-reject)
+
+Extract every likely knockout question from the JD: work authorization / visa
+sponsorship, location or on-site requirement, hard certification or license
+requirements, minimum years of experience stated as a requirement, salary bounds if
+stated. Check each against the user's `profile/` (profile.yml right-to-work, location,
+experience-answers.md). Report:
+
+```
+KNOCKOUTS: CLEAR / AT RISK / BLOCKED
+- <requirement>: <user's position> -> pass / risk / fail
+```
+
+A BLOCKED knockout means no amount of CV tailoring helps - say so plainly and save the
+user the application. AT RISK means the honest answer needs care on the form (never
+coach a false answer).
 
 ---
 
@@ -71,8 +104,14 @@ Keyword Score = (matched required / total required) x 60
   Most recent role dominant?
 - **Skills** (high): dedicated plain-text section? All JD hard skills present?
 - **Education** (medium): degree spelled out, institution standard, thesis/modules where
-  relevant.
+  relevant. Weight by career stage (profile.yml `career_stage`): for students and new
+  grads Education carries the CV and should lead; for experienced candidates it is one
+  line per degree; for a no-degree candidate its absence is not a formatting issue -
+  never flag "missing education" as a defect to fix, only note it if the JD hard-requires
+  a degree (that's a knockout, Step 2b).
 - **Other** (low-medium): publications, projects, certifications - flag if the JD asks.
+  Projects weigh high for students/new grads; publications weigh high only for
+  research/academic roles.
 
 ---
 
@@ -84,8 +123,10 @@ Overall: [XX] / 100
   Structure/Format: [XX] / 20
 ```
 
-Tiers: 85-100 auto-advance to recruiter review; 70-84 likely reviewed; 50-69 competes
-poorly; below 50 auto-filtered in most enterprise deployments.
+Tiers (prioritisation estimates, not automatic outcomes): 85-100 likely surfaces near
+the top of recruiter searches and sorts; 70-84 competitive; 50-69 competes poorly under
+volume; below 50 unlikely to be prioritised among hundreds of applicants. Only a failed
+knockout (Step 2b) is a true automatic rejection.
 
 ---
 

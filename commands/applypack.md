@@ -6,7 +6,10 @@ allowed-tools: Read, Write, Edit, Bash, Glob
 Run the applypack step for: $ARGUMENTS
 
 Precondition: a tailored CV (`cv.md` or `cv.pdf`), `cover.md`, and `score.md` exist for
-the listing. If not, say which step to run first and stop.
+the listing. If not, say which step to run first and stop. If there is no `review.md`
+yet, or its verdict still has open MUST FIX items, recommend running /review first -
+it's the last set of eyes before a real recruiter's - but pack anyway if the user says
+to proceed.
 
 1. Copy the final CV and cover files into `output/<company>-<role>/`.
 2. Write `output/<company>-<role>/cv-plaintext.txt` - the exact plain text of the CV.
@@ -21,4 +24,6 @@ the listing. If not, say which step to run first and stop.
      questions, exact-keyword matching).
    - Warm-intro reminder if a contact maps to this company.
 4. Print the checklist and the output path. Do NOT submit anything - this is the
-   hand-off; the user applies by hand.
+   hand-off; the user applies by hand. After they submit, point at the two follow-ons:
+   `/outreach <listing>` to find the warm path to the team (referrals convert an order
+   of magnitude better than cold applications), and `/track <listing> applied` to log it.

@@ -52,6 +52,14 @@ Templated replies for: interested / interested but timing is off / not intereste
 stay in network. Human tone, specific to the actual message. Drafts only - the user
 sends everything themselves.
 
+**Scam screen first, every time.** Before drafting any reply to an unsolicited
+recruiter message, check it against the standard scam pattern (per FTC guidance):
+contact via WhatsApp/Telegram or text; a personal gmail/yahoo address claiming to
+represent a company; pay far above market for vague duties; any fee for training,
+equipment, or onboarding; check-deposit or crypto "tasks"; requests for bank details or
+ID documents before an interview. If it matches, say so plainly, advise not replying,
+and do not draft a response. A real employer never asks you to pay to get paid.
+
 ## STAR reference
 Situation (1-2 sentences), Task (your responsibility), Action (what YOU did - "I" not
 "we"), Result (quantified outcome + reflection).

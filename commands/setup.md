@@ -25,8 +25,19 @@ Be warm and plain-spoken: the user may not be technical. One question at a time.
    work history (titles, employers, dates), education, skills, projects, publications,
    languages. Ask about anything ambiguous rather than guessing.
 
+   From what you extracted, infer the user's **career stage** and confirm it in plain
+   words ("It looks like you finished your Master's last year and have about one year of
+   work experience - is that right?"). One of: student / new graduate, early career
+   (roughly 1-5 years), mid career, senior / leadership, academic-research track. Someone
+   without a degree but with solid work experience is simply at the stage their
+   experience says - the CV will lead with experience and treat education honestly and
+   briefly. Never make a user feel their stage is a problem to explain away.
+
 4. Ask, one at a time:
    - What job titles are you hunting? (3-6 target titles)
+   - If their background shows a PhD or research record: industry roles, academic roles
+     (postdoc/lectureship), or both? (Academic applications keep the full publication
+     list; industry ones compress it - the plugin handles both from one profile.)
    - Any target companies? Any people you know at them (warm-intro contacts)?
    - Location constraints: where are you based, remote/hybrid/office, willing to relocate?
    - Your one-line positioning: how do you want a recruiter to describe you in a sentence?
@@ -39,7 +50,12 @@ Be warm and plain-spoken: the user may not be technical. One question at a time.
    - `profile/master-cv.md` - a clean, ATS-safe master CV in Markdown: single column,
      standard section names (Professional Summary, Skills, Experience, Education,
      Projects, Publications), plain-text skills list, no tables or graphics. Include a
-     one-line headline under the name that answers "what are you?" at a glance.
+     one-line headline under the name that answers "what are you?" at a glance. Order
+     and weight the sections for the user's career stage using the `cv-rewriter`
+     skill's career-stage rules (students and new grads lead with education and
+     projects; everyone with real work history leads with experience; academic-track
+     keeps the full publication list). The master holds the superset of facts -
+     tailoring trims it per role later.
    - `profile/proof-points.md` - 3-6 quantified evidence blocks mined from their CV.
      Where a claim has no number, mark it "TODO: add a figure if you have one" - never
      invent one.
@@ -48,12 +64,17 @@ Be warm and plain-spoken: the user may not be technical. One question at a time.
      only from what they told you; mark gaps as TODO.
    - `profile/profile.yml` - machine-readable: name, base_location, target_titles,
      target_companies, contacts (warm intros), ats_threshold: 75, positioning (their
-     one-liner), links.
+     one-liner), links, career_stage, highest_education (e.g. "MSc Data Science, 2024"
+     or "no degree - 8 years retail management"), academic_track (true/false/both),
+     and a `cv_rules` block derived from the stage via the `cv-rewriter` skill's
+     career-stage table (target_length, leads_with) - written out so the user can see
+     and override it.
    - `jobs/` and `output/` folders, and `jobs/tracker.csv` with the header row:
      `company,role,ats_score,fit_grade,status,date_applied,contact,url`
    - `CLAUDE.md` in the folder root: a short instructions file recording their
-     positioning line, the ground rules above, and the pipeline order (scan -> score ->
-     tailor -> cover -> applypack -> track -> followup).
+     positioning line, career stage, the ground rules above, and the pipeline order
+     (scan -> score -> tailor -> cover -> review -> applypack -> track, with outreach,
+     interview and followup alongside).
 
 6. Finish by showing them their next step:
    "Try: /pipeline <job title> <location>" to run the whole scan-through-applypack flow in one
