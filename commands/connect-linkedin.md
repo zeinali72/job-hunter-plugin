@@ -19,16 +19,27 @@ Then ask them to confirm before proceeding.
 
 ## Steps
 
-1. Try `mcp__plugin_job-hunter_linkedin__get_my_profile`. If it returns a profile, they're already
-   connected - report that and stop.
+1. Check the saved session first, without touching LinkedIn: run in Bash
+   `uvx mcp-server-linkedin@latest --status`. If it reports a valid session, confirm with
+   `mcp__plugin_job-hunter_linkedin__get_my_profile` and stop - they're connected.
 
-2. Otherwise, run this in Bash: `uvx mcp-server-linkedin@latest --login`
-   - This should open a real browser window for them to log in and solve any captcha by hand,
-     then save a local session file.
-   - **If Bash can't launch a window** (e.g. running inside Claude Desktop Cowork's sandboxed
-     VM, which has no display) the command will fail or hang with no visible browser. Don't loop
-     retrying it. Instead tell the user to open their own Terminal app (outside this chat) and run
-     that exact command themselves, then come back and run `/connect-linkedin` again to verify.
+2. Otherwise connect, easiest path first (both run in Bash):
+   - `uvx mcp-server-linkedin@latest --import-from-browser` - reuses the LinkedIn login
+     already in their Chrome/Brave/Edge. No password typed anywhere. Try this first.
+   - `uvx mcp-server-linkedin@latest --login` - opens a real browser window for them to
+     log in and solve any captcha by hand.
+   Both save a persistent session under `~/.linkedin-mcp/profile/` on the machine where
+   they ran - nothing is stored in this workspace or this repo.
 
-3. Once the login step succeeds, retry `mcp__plugin_job-hunter_linkedin__get_my_profile` to confirm
-   the session works, and report success with the profile name found.
+3. **If this is Claude Desktop Cowork**, say so honestly and don't loop retrying: the
+   sandboxed VM has no display for a login window, no network route to linkedin.com, and
+   its own home folder - so the bundled connector cannot work inside Cowork. The
+   workaround: add the LinkedIn MCP server as a Claude Desktop connector instead
+   (Settings -> Connectors, command `uvx mcp-server-linkedin@latest`), after running one
+   of the step-2 commands in their own Terminal on the host machine. Desktop connectors
+   are passed through into Cowork, and this plugin's message/connect hard-block covers
+   that connector's tools too. If they'd rather skip all of this, public boards and
+   `/scan` keep working fine.
+
+4. Once connected, verify with `--status` (and `get_my_profile` if available) and report
+   success with the profile name found.

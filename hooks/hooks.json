@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__plugin_job-hunter_linkedin__(send_message|connect_with_person)",
+        "matcher": "mcp__.*[Ll]inked[Ii]n.*__(send_message|connect_with_person)",
         "hooks": [
           {
             "type": "command",

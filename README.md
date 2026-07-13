@@ -131,8 +131,11 @@ any time, for rerunning a stage or overriding a gate by hand.
 - **Public job boards** (hiring.cafe, Greenhouse, Ashby, Lever, company career pages) - on by
   default, no setup, no account needed. hiring.cafe pulls straight from employer career pages,
   so its listings are fresh and mostly ghost-free.
-- **LinkedIn** (optional) - run `/connect-linkedin` once. It logs you into a real browser with
-  your own LinkedIn account (no cookie copy-pasting) and saves the session locally. This uses
+- **LinkedIn** (optional) - run `/connect-linkedin` once. It reuses your existing browser
+  login (or opens a real browser to log in) and saves the session locally. **Cowork users:**
+  the bundled connector can't run inside Cowork's sandboxed VM (no display, no network route
+  to LinkedIn) - `/connect-linkedin` explains the Desktop-connector workaround, or just skip
+  it; public boards work fine either way. This uses
   an unofficial, third-party MCP server (`mcp-server-linkedin`), not an official LinkedIn
   integration - it automates your own logged-in session, which is against LinkedIn's Terms of
   Service, and LinkedIn can restrict or suspend accounts it detects doing this. That risk is
@@ -172,12 +175,18 @@ connectors you choose to enable.
   update via `/plugin marketplace update`.
 - The LinkedIn connector is bundled (`.mcp.json`, `commands/connect-linkedin.md`) but inert
   until the user opts in via `/connect-linkedin` - no credentials are ever stored in this
-  repo, only in the user's own `~/.linkedin-mcp/session.json` on their machine.
-  `job-scout`'s `tools:` frontmatter allowlists only that server's read-only tools
-  (`search_jobs`, `get_job_details`, `get_my_profile`, `get_company_profile`,
-  `search_companies`); `hooks/hooks.json` denies `send_message` and `connect_with_person`
-  outright, session-wide, regardless of which agent or prompt tries to call them - the
-  "never messages or connects for you" rule is enforced at the permission layer, not just
-  by instruction.
+  repo, only in the user's own `~/.linkedin-mcp/profile/` on their machine (the package is
+  `mcp-server-linkedin` on PyPI, stickerdaniel/linkedin-mcp-server; verified tool names match
+  what's allowlisted and blocked here). `job-scout`'s `tools:` frontmatter allowlists only
+  that server's read-only tools (`search_jobs`, `get_job_details`, `get_my_profile`,
+  `get_company_profile`, `search_companies`); `hooks/hooks.json` denies `send_message` and
+  `connect_with_person` outright, session-wide, regardless of which agent or prompt tries to
+  call them - the "never messages or connects for you" rule is enforced at the permission
+  layer, not just by instruction. The hook matcher is deliberately broad
+  (`mcp__.*[Ll]inked[Ii]n.*__`) so it also covers a LinkedIn server added as a Claude
+  Desktop connector (tool prefix `mcp__linkedin__`), which is the recommended route for
+  Cowork - inside Cowork's VM the bundled stdio server can't reach linkedin.com (VM network
+  allowlist), can't show a login window (no display), and can't see the host's session file
+  (separate home directory).
 - Indeed and any other job-board MCP servers stay unbundled on purpose (users enable their
   own; `/scan` degrades gracefully without them).
