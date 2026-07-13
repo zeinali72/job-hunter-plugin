@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_job-hunter_linkedin__(send_message|connect_with_person)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/block-linkedin-writes.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

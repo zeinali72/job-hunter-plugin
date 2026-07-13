@@ -42,6 +42,7 @@ Then run `/setup` in your job-hunt folder.
 | `/applypack <listing>` | Submit-ready folder: files, plain-text CV for portals, checklist |
 | `/track <listing> <status>` | Updates your `tracker.csv` log |
 | `/followup` | Lists stale applications and drafts polite chase messages |
+| `/connect-linkedin` | One-time, optional: log in so `/scan` can include LinkedIn too |
 
 ## The philosophy baked in
 
@@ -55,6 +56,21 @@ Then run `/setup` in your job-hunt folder.
   claimed. An inflated CV collapses at interview; an honest one gets you hired for a job
   you can actually do.
 
+## Connectors
+
+- **Public job boards** (Greenhouse, Ashby, Lever, company career pages) - on by default, no
+  setup, no account needed.
+- **LinkedIn** (optional) - run `/connect-linkedin` once. It logs you into a real browser with
+  your own LinkedIn account (no cookie copy-pasting) and saves the session locally. This uses
+  an unofficial, third-party MCP server (`mcp-server-linkedin`), not an official LinkedIn
+  integration - it automates your own logged-in session, which is against LinkedIn's Terms of
+  Service, and LinkedIn can restrict or suspend accounts it detects doing this. That risk is
+  yours to accept or decline; skipping it costs you nothing; Indeed and public boards keep
+  working either way. Once connected, sourcing is read-only - job search and your own profile
+  only. The plugin hard-blocks that connector's message-sending and connection-request tools
+  at the permission layer, so Claude cannot use them even if asked; all LinkedIn messaging and
+  connecting stays manual, by hand, forever.
+
 ## Privacy
 
 The plugin ships no personal data and phones nothing home. Everything about you lives in
@@ -67,9 +83,19 @@ connectors you choose to enable.
 
 - This repo is both the plugin and its marketplace (`.claude-plugin/plugin.json` +
   `.claude-plugin/marketplace.json`, `source: "./"`).
-- Layout: `commands/` (8), `agents/` (job-scout, role-scorer), `skills/` (ats-scanner,
-  cv-rewriter, recruiter-coach).
+- Layout: `commands/` (9), `agents/` (job-scout, role-scorer), `skills/` (ats-scanner,
+  cv-rewriter, recruiter-coach), `.mcp.json` (bundled LinkedIn MCP server), `hooks/`
+  (hard-blocks that server's message/connect tools plugin-wide).
 - To release a change: bump `version` in both JSON files, commit, push. Installed copies
   update via `/plugin marketplace update`.
-- Optional extras not bundled on purpose: job-board MCP servers (users enable their own
-  connectors; `/scan` degrades gracefully without them).
+- The LinkedIn connector is bundled (`.mcp.json`, `commands/connect-linkedin.md`) but inert
+  until the user opts in via `/connect-linkedin` - no credentials are ever stored in this
+  repo, only in the user's own `~/.linkedin-mcp/session.json` on their machine.
+  `job-scout`'s `tools:` frontmatter allowlists only that server's read-only tools
+  (`search_jobs`, `get_job_details`, `get_my_profile`, `get_company_profile`,
+  `search_companies`); `hooks/hooks.json` denies `send_message` and `connect_with_person`
+  outright, session-wide, regardless of which agent or prompt tries to call them - the
+  "never messages or connects for you" rule is enforced at the permission layer, not just
+  by instruction.
+- Indeed and any other job-board MCP servers stay unbundled on purpose (users enable their
+  own; `/scan` degrades gracefully without them).

@@ -7,10 +7,12 @@ Run the scan step for the query: $ARGUMENTS
 
 Precondition: `profile/profile.yml` exists. If not, tell the user to run /setup first and stop.
 
-1. Dispatch the `job-scout` subagent with this query. It sweeps, read-only: any connected
-   job-search MCP tools (LinkedIn, Indeed, or similar - use whatever is connected; skip
-   gracefully whatever is not), plus PUBLIC career portals via web search and fetch
-   (Greenhouse, Ashby, Lever boards and the careers pages of the user's target_companies).
+1. Dispatch the `job-scout` subagent with this query. It sweeps, read-only: the bundled
+   LinkedIn connector if the user has run `/connect-linkedin` (skip gracefully, no nagging,
+   if they haven't - just mention `/connect-linkedin` exists once, at most), any other
+   connected job-search MCP tools (Indeed or similar), plus PUBLIC career portals via web
+   search and fetch (Greenhouse, Ashby, Lever boards and the careers pages of the user's
+   target_companies).
 2. Deduplicate results against existing folders in `jobs/` and rows in `jobs/tracker.csv`
    (match on company + role). Drop anything already seen.
 3. For each NEW kept listing, create `jobs/<company>-<role>/job.md` (lowercase kebab-case)

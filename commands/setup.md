@@ -56,4 +56,6 @@ Be warm and plain-spoken: the user may not be technical. One question at a time.
      tailor -> cover -> applypack -> track -> followup).
 
 6. Finish by showing them their next step:
-   "Try: /scan <job title> <location>" and a one-line description of each command.
+   "Try: /scan <job title> <location>" and a one-line description of each command. Mention,
+   once, that `/connect-linkedin` exists if they want LinkedIn included in `/scan` - optional,
+   read-only, and skippable; don't push it.
