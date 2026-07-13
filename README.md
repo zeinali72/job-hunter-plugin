@@ -30,11 +30,49 @@ on your computer.
 
 Then run `/setup` in your job-hunt folder.
 
+## How the pieces fit together
+
+```
+/setup                        once - builds profile/ from your CV and your answers
+   |
+   v
+/connect-linkedin              optional, anytime - lets /scan include your own LinkedIn
+   |
+   v
+/scan <query>              --> jobs/<company>-<role>/job.md   (one per new listing)
+   |
+   v
+/score <listing or "all">  --> jobs/<listing>/score.md   (ATS score + skim + A-F fit grade)
+   |
+   +-- below threshold, weak fit --------> skip (reported, nothing further)
+   +-- below threshold, strong fit (B+) -> "manual-route candidate" (warm intro beats the portal)
+   |
+   v  ATS >= ats_threshold (default 75, in profile/profile.yml)
+/tailor <listing>  +  /cover <listing>  --> cv.md, cover.md   (independent of each other)
+   |
+   v
+/applypack <listing>       --> output/<company>-<role>/   (files + checklist - YOU submit)
+   |
+   v
+/track <listing> <status>  --> jobs/tracker.csv    (log "applied" once you actually submit)
+   |
+   v
+/followup                  --> chases anything "applied" 7+ days ago with no reply
+```
+
+Run each command yourself for full control - or run **`/pipeline <query>`** to chain
+scan -> score -> tailor -> cover -> applypack -> track in one go, stopping automatically at the
+score gate for anything not worth tailoring. `/pipeline` is a shortcut, not a replacement: every
+command below still works standalone, any time, for rerunning a stage or overriding the gate by
+hand.
+
 ## The commands
 
 | Command | What it does |
 |---|---|
 | `/setup` | First-time onboarding: builds your `profile/` from your CV and your answers |
+| `/connect-linkedin` | One-time, optional: log in so `/scan` can include LinkedIn too |
+| `/pipeline <query>` | Shortcut: runs scan -> score -> tailor -> cover -> applypack -> track for a query |
 | `/scan <query>` | Sweeps job boards and public career portals; saves each new listing |
 | `/score <listing or "all">` | ATS score (0-100) + 10-second recruiter skim + A-F fit grade |
 | `/tailor <listing>` | Role-tailored CV from your master - only for roles that score well |
@@ -42,7 +80,6 @@ Then run `/setup` in your job-hunt folder.
 | `/applypack <listing>` | Submit-ready folder: files, plain-text CV for portals, checklist |
 | `/track <listing> <status>` | Updates your `tracker.csv` log |
 | `/followup` | Lists stale applications and drafts polite chase messages |
-| `/connect-linkedin` | One-time, optional: log in so `/scan` can include LinkedIn too |
 
 ## The philosophy baked in
 
@@ -83,9 +120,13 @@ connectors you choose to enable.
 
 - This repo is both the plugin and its marketplace (`.claude-plugin/plugin.json` +
   `.claude-plugin/marketplace.json`, `source: "./"`).
-- Layout: `commands/` (9), `agents/` (job-scout, role-scorer), `skills/` (ats-scanner,
+- Layout: `commands/` (10), `agents/` (job-scout, role-scorer), `skills/` (ats-scanner,
   cv-rewriter, recruiter-coach), `.mcp.json` (bundled LinkedIn MCP server), `hooks/`
   (hard-blocks that server's message/connect tools plugin-wide).
+- `commands/pipeline.md` is a thin orchestrator: it reads and follows each stage's own command
+  file at runtime (`${CLAUDE_PLUGIN_ROOT}/commands/scan.md`, `score.md`, etc.) rather than
+  duplicating their steps inline, so editing a standalone command's behavior automatically
+  changes what `/pipeline` does too - there's one source of truth per stage.
 - To release a change: bump `version` in both JSON files, commit, push. Installed copies
   update via `/plugin marketplace update`.
 - The LinkedIn connector is bundled (`.mcp.json`, `commands/connect-linkedin.md`) but inert

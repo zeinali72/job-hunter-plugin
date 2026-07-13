@@ -1,5 +1,6 @@
 {
   "name": "job-hunter-marketplace",
+  "description": "Marketplace for the job-hunter plugin: a careful, honest job-application copilot for Claude.",
   "owner": {
     "name": "Farzan Zeinali",
     "url": "https://github.com/zeinali72"
@@ -9,7 +10,7 @@
       "name": "job-hunter",
       "source": "./",
       "description": "A careful, honest job-application copilot: scan listings, ATS-score them, tailor your CV and cover letter, and track every application. Run /setup first.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }
